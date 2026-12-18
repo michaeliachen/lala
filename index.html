@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拉拉熊今日運勢 ✨ 今天想當哪一隻熊？</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 圓體字型增加可愛感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tone.js 產生療癒音樂盒背景音樂 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        /* 使用可愛的圓體字型 */
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #FFF8E7;
+            background-image: radial-gradient(#F3D9B1 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: #5A3A29;
+        }
+
+        /* 軟萌的卡片陰影與邊框 */
+        .kawaii-card {
+            border: 3px solid #5A3A29;
+            box-shadow: 0 8px 0 #5A3A29;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .kawaii-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0 #5A3A29;
+        }
+
+        .kawaii-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #5A3A29;
+        }
+
+        .kawaii-card.selected {
+            background-color: #FFE4B5;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 0 #D9822B;
+            border-color: #D9822B;
+        }
+
+        /* 可愛的按鈕樣式 */
+        .kawaii-btn {
+            border: 3px solid #5A3A29;
+            box-shadow: 0 6px 0 #5A3A29;
+            transition: all 0.15s ease;
+        }
+        .kawaii-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #5A3A29;
+        }
+        .kawaii-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #5A3A29;
+        }
+
+        /* 浮動動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 結果出現時的彈跳動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 吐司通知動畫 */
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <!-- 右上角音樂開關按鈕 -->
+    <button id="music-toggle" onclick="toggleMusic()" class="fixed top-4 right-4 z-40 kawaii-btn bg-white hover:bg-[#FFF8E7] text-[#5A3A29] font-bold py-2 px-4 rounded-full flex items-center gap-2 text-sm cursor-pointer">
+        <span id="music-icon">🎵</span>
+        <span id="music-text" class="hidden sm:inline">開啟療癒音樂</span>
+    </button>
+
+    <!-- 主容器 -->
+    <div class="w-full max-w-4xl mx-auto">
+        
+        <!-- 標題區塊 -->
+        <header class="text-center mb-8 animate-float">
+            <div class="inline-block bg-white px-6 py-2 rounded-full border-2 border-[#5A3A29] shadow-sm mb-3">
+                <span class="text-sm font-bold text-[#D9822B] tracking-widest">✨ 每日療癒小占卜 ✨</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-[#5A3A29] tracking-wide mb-2">
+                今天想當哪一隻拉拉熊？
+            </h1>
+            <p class="text-[#8B624A] font-medium text-sm sm:text-base">
+                選一個最符合你現在心情的角色，領取今天的運勢與鼓勵吧 🍯
+            </p>
+        </header>
+
+        <!-- 步驟一：角色選擇區 (升級為 12 隻熊，桌機 4x3 / 平板 3x4 / 手機 2x6) -->
+        <section id="selection-section" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
+            
+            <!-- 拉拉熊 Rilakkuma -->
+            <button onclick="selectCharacter('rilakkuma')" id="card-rilakkuma" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 拉拉熊 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="28" r="14" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="25" cy="28" r="7" fill="#F6C344"/>
+                        <circle cx="75" cy="28" r="14" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="75" cy="28" r="7" fill="#F6C344"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="56" rx="38" ry="32" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="28" cy="60" rx="6" ry="3.5" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="72" cy="60" rx="6" ry="3.5" fill="#F4A2A2" opacity="0.6"/>
+                        <!-- 眼睛 -->
+                        <circle cx="34" cy="51" r="4" fill="#3E2723"/>
+                        <circle cx="66" cy="51" r="4" fill="#3E2723"/>
+                        <!-- 嘴巴區塊 -->
+                        <ellipse cx="50" cy="61" rx="14" ry="10" fill="#FFFFFF"/>
+                        <!-- 鼻子與嘴巴 -->
+                        <ellipse cx="50" cy="58" rx="4" ry="3" fill="#3E2723"/>
+                        <path d="M50 61 L50 65 M50 65 Q44 68 42 64 M50 65 Q56 68 58 64" fill="none" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">拉拉熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">只想耍廢</span>
+            </button>
+
+            <!-- 小白熊 Korilakkuma -->
+            <button onclick="selectCharacter('korilakkuma')" id="card-korilakkuma" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 小白熊 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="28" r="13" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="25" cy="28" r="6" fill="#F7B2BD"/>
+                        <circle cx="75" cy="28" r="13" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="75" cy="28" r="6" fill="#F7B2BD"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="56" rx="36" ry="30" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="28" cy="60" rx="6" ry="3.5" fill="#F7B2BD" opacity="0.7"/>
+                        <ellipse cx="72" cy="60" rx="6" ry="3.5" fill="#F7B2BD" opacity="0.7"/>
+                        <!-- 眼睛 -->
+                        <circle cx="35" cy="51" r="4" fill="#3E2723"/>
+                        <circle cx="65" cy="51" r="4" fill="#3E2723"/>
+                        <!-- 鼻子與嘴巴 -->
+                        <ellipse cx="50" cy="58" rx="3.5" ry="2.5" fill="#3E2723"/>
+                        <path d="M50 60.5 L50 64.5 M50 64.5 Q44 68 42 64 M50 64.5 Q56 68 58 64" fill="none" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- 紅色小鈕扣 -->
+                        <circle cx="50" cy="86" r="5" fill="#E63946" stroke="#5A3A29" stroke-width="2"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">小白熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">調皮搗蛋</span>
+            </button>
+
+            <!-- 小黃雞 Kiiroitori -->
+            <button onclick="selectCharacter('kiiroitori')" id="card-kiiroitori" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 小黃雞 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 頭頂兩根毛 -->
+                        <path d="M46 24 Q42 12 38 18" fill="none" stroke="#5A3A29" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M54 24 Q58 10 62 18" fill="none" stroke="#5A3A29" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 身體/臉 -->
+                        <ellipse cx="50" cy="55" rx="35" ry="30" fill="#F9C74F" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 小翅膀 -->
+                        <ellipse cx="14" cy="58" rx="6" ry="10" fill="#F9C74F" stroke="#5A3A29" stroke-width="3" transform="rotate(-15 14 58)"/>
+                        <ellipse cx="86" cy="58" rx="6" ry="10" fill="#F9C74F" stroke="#5A3A29" stroke-width="3" transform="rotate(15 86 58)"/>
+                        <!-- 鼻孔/眼睛 -->
+                        <circle cx="38" cy="48" r="3.5" fill="#3E2723"/>
+                        <circle cx="62" cy="48" r="3.5" fill="#3E2723"/>
+                        <!-- 嘴巴 -->
+                        <ellipse cx="50" cy="58" rx="10" ry="6.5" fill="#F3722C" stroke="#5A3A29" stroke-width="2.5"/>
+                        <circle cx="46" cy="56.5" r="1.2" fill="#5A3A29"/>
+                        <circle cx="54" cy="56.5" r="1.2" fill="#5A3A29"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">小黃雞</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">認真努力</span>
+            </button>
+
+            <!-- 茶小熊 Chairoikoguma -->
+            <button onclick="selectCharacter('koguma')" id="card-koguma" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 茶小熊 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="28" r="13" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <circle cx="25" cy="28" r="6" fill="#D2A679"/>
+                        <circle cx="75" cy="28" r="13" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <circle cx="75" cy="28" r="6" fill="#D2A679"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="56" rx="36" ry="30" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <!-- 胸毛/蓬鬆感 -->
+                        <path d="M40 84 Q50 92 60 84" fill="#FFFDF9" stroke="#3E2723" stroke-width="2.5"/>
+                        <!-- 眼睛 -->
+                        <circle cx="34" cy="51" r="4" fill="#2A1810"/>
+                        <circle cx="66" cy="51" r="4" fill="#2A1810"/>
+                        <!-- 臉頰蜜糖色 -->
+                        <ellipse cx="27" cy="60" rx="5" ry="3" fill="#E9B872" opacity="0.7"/>
+                        <ellipse cx="73" cy="60" rx="5" ry="3" fill="#E9B872" opacity="0.7"/>
+                        <!-- 嘴巴區塊 -->
+                        <ellipse cx="50" cy="61" rx="13" ry="9" fill="#FFFDF9"/>
+                        <ellipse cx="50" cy="58" rx="4" ry="2.8" fill="#2A1810"/>
+                        <!-- 小尖牙 -->
+                        <path d="M46 64 L48 67 L50 64 M50 64 L52 67 L54 64" fill="none" stroke="#2A1810" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">茶小熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">蜂蜜療癒</span>
+            </button>
+
+            <!-- 睡衣拉拉熊 (新增) -->
+            <button onclick="selectCharacter('sleepy')" id="card-sleepy" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 睡衣拉拉熊 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="34" r="13" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="25" cy="34" r="6" fill="#F6C344"/>
+                        <circle cx="75" cy="34" r="13" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="75" cy="34" r="6" fill="#F6C344"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="60" rx="37" ry="30" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 藍色條紋睡帽 -->
+                        <path d="M18 48 Q50 18 82 48 Q50 38 18 48 Z" fill="#93C5FD" stroke="#5A3A29" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M72 34 Q88 22 92 38" fill="none" stroke="#93C5FD" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="92" cy="38" r="6" fill="#FFFFFF" stroke="#5A3A29" stroke-width="2.5"/>
+                        <!-- 閉上的眼睛 (睡著) -->
+                        <path d="M30 57 Q35 61 40 57" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M60 57 Q65 61 70 57" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="26" cy="66" rx="5.5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="74" cy="66" rx="5.5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <!-- 嘴巴區塊 -->
+                        <ellipse cx="50" cy="67" rx="13" ry="9" fill="#FFFFFF"/>
+                        <ellipse cx="50" cy="64" rx="3.5" ry="2.5" fill="#3E2723"/>
+                        <path d="M50 66.5 L50 70 M50 70 Q45 73 43 69 M50 70 Q55 73 57 69" fill="none" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round"/>
+                        <!-- 小 Zzz -->
+                        <text x="72" y="20" font-size="11" font-weight="900" fill="#60A5FA">Z</text>
+                        <text x="82" y="13" font-size="9" font-weight="900" fill="#93C5FD">z</text>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">睡覺熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">晚安充電</span>
+            </button>
+
+            <!-- 草莓小白熊 (新增) -->
+            <button onclick="selectCharacter('strawberry')" id="card-strawberry" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <!-- 草莓小白熊 SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 草莓頭套外型 -->
+                        <path d="M50 12 C20 12 10 42 12 65 C14 82 28 90 50 90 C72 90 86 82 88 65 C90 42 80 12 50 12 Z" fill="#F472B6" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 草莓蒂頭綠葉 -->
+                        <path d="M50 12 L42 20 L32 14 L38 26 L50 22 L62 26 L68 14 L58 20 Z" fill="#4ADE80" stroke="#5A3A29" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- 草莓籽點點 -->
+                        <circle cx="24" cy="40" r="1.8" fill="#FEF08A"/>
+                        <circle cx="76" cy="40" r="1.8" fill="#FEF08A"/>
+                        <circle cx="20" cy="60" r="1.8" fill="#FEF08A"/>
+                        <circle cx="80" cy="60" r="1.8" fill="#FEF08A"/>
+                        <!-- 小白熊的臉 -->
+                        <ellipse cx="50" cy="58" rx="30" ry="25" fill="#FFFDF9" stroke="#5A3A29" stroke-width="2.5"/>
+                        <!-- 腮紅 -->
+                        <ellipse cx="32" cy="62" rx="5" ry="3" fill="#F7B2BD" opacity="0.8"/>
+                        <ellipse cx="68" cy="62" rx="5" ry="3" fill="#F7B2BD" opacity="0.8"/>
+                        <!-- 眼睛 -->
+                        <circle cx="38" cy="54" r="3.5" fill="#3E2723"/>
+                        <circle cx="62" cy="54" r="3.5" fill="#3E2723"/>
+                        <!-- 鼻子與嘴巴 -->
+                        <ellipse cx="50" cy="60" rx="3.2" ry="2.2" fill="#3E2723"/>
+                        <path d="M50 62.2 L50 65.5 M50 65.5 Q45 68.5 43 65 M50 65.5 Q55 68.5 57 65" fill="none" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">草莓熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">甜甜好運</span>
+            </button>
+
+            <!-- 蜜蜂熊 (新增 7) -->
+            <button onclick="selectCharacter('bee')" id="card-bee" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 蜜蜂觸角 -->
+                        <path d="M40 24 Q35 12 28 14" fill="none" stroke="#5A3A29" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="28" cy="14" r="4" fill="#FACC15" stroke="#5A3A29" stroke-width="2"/>
+                        <path d="M60 24 Q65 12 72 14" fill="none" stroke="#5A3A29" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="72" cy="14" r="4" fill="#FACC15" stroke="#5A3A29" stroke-width="2"/>
+                        <!-- 小翅膀 -->
+                        <ellipse cx="14" cy="52" rx="9" ry="6" fill="#E0F2FE" stroke="#5A3A29" stroke-width="2.5" transform="rotate(-25 14 52)"/>
+                        <ellipse cx="86" cy="52" rx="9" ry="6" fill="#E0F2FE" stroke="#5A3A29" stroke-width="2.5" transform="rotate(25 86 52)"/>
+                        <!-- 黃色蜜蜂頭套耳朵 -->
+                        <circle cx="26" cy="30" r="12" fill="#FACC15" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="74" cy="30" r="12" fill="#FACC15" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="56" rx="35" ry="30" fill="#FACC15" stroke="#5A3A29" stroke-width="3"/>
+                        <path d="M22 40 Q50 32 78 40" fill="none" stroke="#5A3A29" stroke-width="4"/>
+                        <ellipse cx="50" cy="59" rx="28" ry="22" fill="#A06238" stroke="#5A3A29" stroke-width="2.5"/>
+                        <!-- 眼睛與腮紅 -->
+                        <circle cx="37" cy="54" r="3.5" fill="#3E2723"/>
+                        <circle cx="63" cy="54" r="3.5" fill="#3E2723"/>
+                        <ellipse cx="30" cy="61" rx="5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="70" cy="61" rx="5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <!-- 嘴巴 -->
+                        <ellipse cx="50" cy="63" rx="11" ry="8" fill="#FFFFFF"/>
+                        <ellipse cx="50" cy="60" rx="3.2" ry="2.2" fill="#3E2723"/>
+                        <path d="M50 62 L50 65.5 M50 65.5 Q45 68 43 64.5 M50 65.5 Q55 68 57 64.5" fill="none" stroke="#3E2723" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">蜜蜂熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">元氣滿滿</span>
+            </button>
+
+            <!-- 檸檬熊 (新增 8) -->
+            <button onclick="selectCharacter('lemon')" id="card-lemon" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="34" r="12" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="25" cy="34" r="5" fill="#FDE047"/>
+                        <circle cx="75" cy="34" r="12" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="75" cy="34" r="5" fill="#FDE047"/>
+                        <!-- 頭頂小檸檬 -->
+                        <ellipse cx="50" cy="24" rx="14" ry="10" fill="#FDE047" stroke="#5A3A29" stroke-width="2.5"/>
+                        <path d="M50 14 Q58 6 64 12 Q56 18 50 14 Z" fill="#4ADE80" stroke="#5A3A29" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="58" rx="35" ry="29" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <ellipse cx="29" cy="62" rx="5.5" ry="3" fill="#F7B2BD" opacity="0.7"/>
+                        <ellipse cx="71" cy="62" rx="5.5" ry="3" fill="#F7B2BD" opacity="0.7"/>
+                        <circle cx="36" cy="53" r="3.8" fill="#3E2723"/>
+                        <circle cx="64" cy="53" r="3.8" fill="#3E2723"/>
+                        <ellipse cx="50" cy="60" rx="3.2" ry="2.2" fill="#3E2723"/>
+                        <path d="M50 62 L50 66 M50 66 Q44 69 42 65 M50 66 Q56 69 58 65" fill="none" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">檸檬熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">清爽提神</span>
+            </button>
+
+            <!-- 恐龍熊 (新增 9) -->
+            <button onclick="selectCharacter('dino')" id="card-dino" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 恐龍背鰭 -->
+                        <path d="M40 20 L50 8 L60 20 Z" fill="#FACC15" stroke="#5A3A29" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M26 28 L30 16 L40 24 Z" fill="#FACC15" stroke="#5A3A29" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M74 28 L70 16 L60 24 Z" fill="#FACC15" stroke="#5A3A29" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- 恐龍頭套 -->
+                        <ellipse cx="50" cy="54" rx="38" ry="34" fill="#86EFAC" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 拉拉熊的臉 -->
+                        <ellipse cx="50" cy="59" rx="29" ry="23" fill="#A06238" stroke="#5A3A29" stroke-width="2.5"/>
+                        <circle cx="37" cy="54" r="3.5" fill="#3E2723"/>
+                        <circle cx="63" cy="54" r="3.5" fill="#3E2723"/>
+                        <ellipse cx="31" cy="61" rx="5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="69" cy="61" rx="5" ry="3" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="50" cy="63" rx="11" ry="8" fill="#FFFFFF"/>
+                        <ellipse cx="50" cy="60" rx="3.2" ry="2.2" fill="#3E2723"/>
+                        <path d="M50 62 L50 65.5 M50 65.5 Q45 68 43 64.5 M50 65.5 Q55 68 57 64.5" fill="none" stroke="#3E2723" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">恐龍熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">小小冒險</span>
+            </button>
+
+            <!-- 兔子熊 (新增 10) -->
+            <button onclick="selectCharacter('bunny')" id="card-bunny" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 長兔耳朵 -->
+                        <ellipse cx="32" cy="22" rx="10" ry="18" fill="#FBCFE8" stroke="#5A3A29" stroke-width="3" transform="rotate(-12 32 22)"/>
+                        <ellipse cx="32" cy="22" rx="5" ry="11" fill="#F472B6" transform="rotate(-12 32 22)"/>
+                        <ellipse cx="68" cy="22" rx="10" ry="18" fill="#FBCFE8" stroke="#5A3A29" stroke-width="3" transform="rotate(12 68 22)"/>
+                        <ellipse cx="68" cy="22" rx="5" ry="11" fill="#F472B6" transform="rotate(12 68 22)"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="60" rx="35" ry="29" fill="#FFFDF9" stroke="#5A3A29" stroke-width="3"/>
+                        <ellipse cx="29" cy="64" rx="5.5" ry="3" fill="#F7B2BD" opacity="0.8"/>
+                        <ellipse cx="71" cy="64" rx="5.5" ry="3" fill="#F7B2BD" opacity="0.8"/>
+                        <circle cx="36" cy="55" r="3.8" fill="#3E2723"/>
+                        <circle cx="64" cy="55" r="3.8" fill="#3E2723"/>
+                        <ellipse cx="50" cy="62" rx="3.2" ry="2.2" fill="#3E2723"/>
+                        <path d="M50 64 L50 68 M50 68 Q44 71 42 67 M50 68 Q56 71 58 67" fill="none" stroke="#3E2723" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">兔子熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">溫柔幸運</span>
+            </button>
+
+            <!-- 牛仔熊 (新增 11) -->
+            <button onclick="selectCharacter('cowboy')" id="card-cowboy" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="26" cy="38" r="12" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <circle cx="74" cy="38" r="12" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="60" rx="35" ry="29" fill="#6F4E37" stroke="#3E2723" stroke-width="3"/>
+                        <!-- 迷你牛仔帽 -->
+                        <path d="M26 32 Q50 10 74 32 Z" fill="#D97706" stroke="#3E2723" stroke-width="3" stroke-linejoin="round"/>
+                        <ellipse cx="50" cy="32" rx="32" ry="7" fill="#B45309" stroke="#3E2723" stroke-width="3"/>
+                        <circle cx="50" cy="24" r="3" fill="#FDE047"/>
+                        <!-- 五官 -->
+                        <circle cx="35" cy="56" r="3.8" fill="#2A1810"/>
+                        <circle cx="65" cy="56" r="3.8" fill="#2A1810"/>
+                        <ellipse cx="28" cy="63" rx="5" ry="3" fill="#E9B872" opacity="0.7"/>
+                        <ellipse cx="72" cy="63" rx="5" ry="3" fill="#E9B872" opacity="0.7"/>
+                        <ellipse cx="50" cy="64" rx="12" ry="8.5" fill="#FFFDF9"/>
+                        <ellipse cx="50" cy="61" rx="3.5" ry="2.5" fill="#2A1810"/>
+                        <path d="M46 66 L48 69 L50 66 M50 66 L52 69 L54 66" fill="none" stroke="#2A1810" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">牛仔熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">勇敢前進</span>
+            </button>
+
+            <!-- 蝴蝶結熊 (新增 12) -->
+            <button onclick="selectCharacter('ribbon')" id="card-ribbon" class="kawaii-card bg-white rounded-3xl p-4 flex flex-col items-center justify-center cursor-pointer">
+                <div class="w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- 耳朵 -->
+                        <circle cx="25" cy="30" r="13" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="25" cy="30" r="6" fill="#F6C344"/>
+                        <circle cx="75" cy="30" r="13" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <circle cx="75" cy="30" r="6" fill="#F6C344"/>
+                        <!-- 臉 -->
+                        <ellipse cx="50" cy="58" rx="36" ry="30" fill="#A06238" stroke="#5A3A29" stroke-width="3"/>
+                        <!-- 紅色大蝴蝶結 -->
+                        <path d="M50 30 L34 20 L34 38 Z" fill="#FB7185" stroke="#5A3A29" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M50 30 L66 20 L66 38 Z" fill="#FB7185" stroke="#5A3A29" stroke-width="2.5" stroke-linejoin="round"/>
+                        <circle cx="50" cy="29" r="5" fill="#FFE4E6" stroke="#5A3A29" stroke-width="2.5"/>
+                        <!-- 五官 -->
+                        <ellipse cx="28" cy="62" rx="6" ry="3.5" fill="#F4A2A2" opacity="0.6"/>
+                        <ellipse cx="72" cy="62" rx="6" ry="3.5" fill="#F4A2A2" opacity="0.6"/>
+                        <circle cx="34" cy="53" r="4" fill="#3E2723"/>
+                        <circle cx="66" cy="53" r="4" fill="#3E2723"/>
+                        <ellipse cx="50" cy="63" rx="13" ry="9" fill="#FFFFFF"/>
+                        <ellipse cx="50" cy="60" rx="3.8" ry="2.8" fill="#3E2723"/>
+                        <path d="M50 63 L50 67 M50 67 Q44 70 42 66 M50 67 Q56 70 58 66" fill="none" stroke="#3E2723" stroke-width="2.3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base text-[#5A3A29]">蝴蝶結熊</span>
+                <span class="text-xs text-[#8B624A] mt-0.5">閃閃發光</span>
+            </button>
+        </section>
+
+        <!-- 步驟二：結果展示區 (預設隱藏，選擇角色後顯示) -->
+        <section id="result-section" class="hidden">
+            <div class="bg-white rounded-[2rem] border-4 border-[#5A3A29] shadow-[0_10px_0_#5A3A29] p-6 sm:p-8 animate-pop-in">
+                
+                <!-- 頂部角色狀態列 -->
+                <div class="flex flex-col sm:flex-row items-center justify-between border-b-2 border-dashed border-[#E6D5C3] pb-4 mb-6 gap-3">
+                    <div class="flex items-center gap-3">
+                        <span id="result-badge" class="px-4 py-1.5 rounded-full text-sm font-bold text-white bg-[#A06238]">
+                            今日化身：拉拉熊
+                        </span>
+                        <span id="current-date" class="text-xs font-bold text-[#8B624A]"></span>
+                    </div>
+                    <div class="flex items-center gap-1 bg-[#FFF8E7] px-3 py-1 rounded-full border border-[#F3D9B1]">
+                        <span class="text-xs font-bold text-[#8B624A]">今日幸運度：</span>
+                        <span id="result-stars" class="text-amber-500 text-sm tracking-widest">★★★★★</span>
+                    </div>
+                </div>
+
+                <!-- 運勢與財運卡片網格 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <!-- 綜合運勢 -->
+                    <div class="bg-[#FFF9ED] rounded-2xl p-4 border-2 border-[#F3D9B1]">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🍀</span>
+                            <h3 class="font-bold text-[#5A3A29]">今日綜合運勢</h3>
+                        </div>
+                        <p id="result-overall" class="text-sm text-[#6E4D39] leading-relaxed font-medium"></p>
+                    </div>
+
+                    <!-- 財運小語 -->
+                    <div class="bg-[#FEF3C7] rounded-2xl p-4 border-2 border-[#FCD34D]">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">💰</span>
+                            <h3 class="font-bold text-[#5A3A29]">今日財運小語</h3>
+                        </div>
+                        <p id="result-wealth" class="text-sm text-[#6E4D39] leading-relaxed font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- 心情鼓勵大區塊 -->
+                <div class="bg-[#FCE8E6] rounded-2xl p-5 border-2 border-[#F4A2A2] mb-6 relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 text-5xl opacity-20 select-none">💌</div>
+                    <h3 class="font-bold text-[#5A3A29] mb-2 flex items-center gap-2">
+                        <span>🌸</span> 來自 <span id="result-char-name">拉拉熊</span> 的鼓勵：
+                    </h3>
+                    <p id="result-quote" class="text-base sm:text-lg text-[#5A3A29] font-bold leading-relaxed"></p>
+                </div>
+
+                <!-- 幸運小物 & 顏色 & 台中午餐推薦 -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-6 text-sm">
+                    <span class="bg-[#F3E8FF] text-[#6B21A8] px-4 py-1.5 rounded-full font-bold border border-[#D8B4FE]">
+                        🎁 幸運小物：<span id="result-item"></span>
+                    </span>
+                    <span class="bg-[#E0F2FE] text-[#075985] px-4 py-1.5 rounded-full font-bold border border-[#7DD3FC]">
+                        🎨 幸運色：<span id="result-color"></span>
+                    </span>
+                    <span class="bg-[#FFEDD5] text-[#9A3412] px-4 py-1.5 rounded-full font-bold border border-[#FDBA74]">
+                        🍜 今日台中午餐：<span id="result-lunch"></span>
+                    </span>
+                </div>
+
+                <!-- 操作按鈕區 -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="drawFortune()" class="kawaii-btn bg-[#F9C74F] hover:bg-[#F8BA2D] text-[#5A3A29] font-bold py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🔄</span> 再抽一次鼓勵
+                    </button>
+                    <button onclick="copyResult()" class="kawaii-btn bg-[#FFFDF9] hover:bg-[#FFF8E7] text-[#5A3A29] font-bold py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                        <span>📋</span> 複製分享給朋友
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁尾 -->
+        <footer class="text-center mt-8 text-xs text-[#8B624A] font-medium">
+            願你今天也能像拉拉熊一樣，偶爾放空、天天開心 🐻💛
+        </footer>
+    </div>
+
+    <!-- 自訂 Toast 訊息提示框 (取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#5A3A29] text-white px-6 py-3 rounded-full shadow-lg text-sm font-bold opacity-0 pointer-events-none transform translate-y-4 z-50">
+        已複製今天的拉拉熊運勢！
+    </div>
+
+    <script>
+        // 角色資料與運勢庫 (已擴充更多金句與新增兩隻熊)
+        const characterData = {
+            rilakkuma: {
+                name: '拉拉熊',
+                badgeColor: '#A06238',
+                overall: [
+                    '今天適合把步調放慢，不需要急著完成所有事情，順其自然反而會有小驚喜喔！',
+                    '能量充電中！今天只要做好最重要的 1 件事，剩下的時間就交給放鬆與發呆吧。',
+                    '平靜就是最大的好運，今天非常適合待在舒適的環境裡，享受自己的小宇宙。',
+                    '今天的幸運關鍵字是「鬆弛感」，放下不必要的焦慮，一切都會水到渠成。'
+                ],
+                wealth: [
+                    '守財指數高！今天適合省錢在家休息，避免因為嘴饞而衝動網購喔。',
+                    '可能會收到朋友請吃點心或喝飲料的小確幸，記得開心地收下這份好意！',
+                    '對待金錢放輕鬆，但大筆支出建議明天睡飽後再決定。',
+                    '今天適合吃一頓自己最喜歡的平價美食，CP值高就是最大的財運。'
+                ],
+                quotes: [
+                    '「偶爾耍廢不是偷懶，是在為明天的自己存下可愛的能量喔！」',
+                    '「累了就躺下來吧，天塌下來...嗯，還是先吃口鬆餅再說好了。」',
+                    '「不用跟別人比快，照著自己的節奏慢慢走，每一天都很棒。」',
+                    '「就算什麼都沒做，今天的你也很值得被擁抱、被疼愛。」',
+                    '「煩惱太多會長皺紋喔，不如跟我一起滾來滾去吧～」'
+                ],
+                items: ['溫熱的鬆餅', '軟綿綿的抱枕', '一杯熱可可', '香香的沐浴球', '厚厚的棉被'],
+                colors: ['焦糖棕', '奶油黃', '奶茶色']
+            },
+            korilakkuma: {
+                name: '小白熊',
+                badgeColor: '#E07A8B',
+                overall: [
+                    '靈感爆棚的一天！大膽嘗試平常沒做過的小事，你會發現生活變得超有趣。',
+                    '今天你的可愛魅力直線上升，很適合主動跟朋友聊天或分享近況！',
+                    '充滿好奇心的日子，跟著直覺走，可能會發現一間很棒的隱藏版小店。',
+                    '今天適合搞一點無傷大雅的小俏皮，把快樂傳染給身邊的每一個人。'
+                ],
+                wealth: [
+                    '容易被可愛的小東西吸引！買之前問自己「我真的需要嗎？」，但偶爾犒賞自己一顆草莓也是可以的。',
+                    '靈活變通能帶來小財運，今天可能會找到意想不到的折扣或優惠券。',
+                    '適合把零錢存進小豬撲滿，享受積少成多的成就感。',
+                    '今天適合小額投資在能讓自己變開心的小道具上，快樂無價！'
+                ],
+                quotes: [
+                    '「生活就是要加一點點調皮和可愛，才不會無聊嘛！」',
+                    '「今天不用太懂事，做一個快樂做自己的小可愛就好啦！」',
+                    '「不管發生什麼事，吃一顆草莓（或喜歡的小點心）心情就會變好！」',
+                    '「你笑起來真的超級好看，今天就多笑幾次吧！」',
+                    '「偶爾任性一下也沒關係，我會無條件站在你這邊喔。」'
+                ],
+                items: ['新鮮草莓', '可愛貼紙', '紅色小鈕扣', '毛茸茸的拖鞋', '扭蛋小物'],
+                colors: ['草莓粉', '純淨白', '櫻桃紅']
+            },
+            kiiroitori: {
+                name: '小黃雞',
+                badgeColor: '#E69F00',
+                overall: [
+                    '效率滿分的一天！之前拖延的小事情，今天只要花一點點時間就能順利搞定。',
+                    '你的細心會被大家看見，今天很適合整理桌面、筆記或規劃接下來的行程。',
+                    '雖然偶爾覺得很忙，但你真的做得很好，記得給自己一個大大的讚！',
+                    '今天頭腦特別清晰，適合把腦袋裡的待辦事項一一打勾，超有成就感。'
+                ],
+                wealth: [
+                    '財運超級旺！今天非常適合整理帳單、記帳，或是檢視自己的儲蓄計畫。',
+                    '努力會有回報的日子，可能會有獎金、兼職好消息或買到超值的東西。',
+                    '理智消費讓你今天守住荷包，未來的你會感謝現在的自己！',
+                    '財神爺正在看著認真的你，今天在工作或學業上的付出都會轉化為收穫。'
+                ],
+                quotes: [
+                    '「你今天也已經很努力了喔！別忘了拍拍自己的肩膀說聲辛苦了。」',
+                    '「一步一腳印，你累積的每一點小進步，都在把你帶向更好的未來！」',
+                    '「雖然我很愛念，但其實我一直都很看好你，加油喔！」',
+                    '「把桌子整理乾淨，好運才會找得到地方住進來呀！」',
+                    '「不需要一下子做到 100 分，今天的你比昨天更進步 1 分就很了不起了。」'
+                ],
+                items: ['金色小撲滿', '整齊的筆記本', '檸檬氣泡水', '薄荷糖', '好寫的原子筆'],
+                colors: ['陽光黃', '暖橘色', '芥末黃']
+            },
+            koguma: {
+                name: '茶小熊',
+                badgeColor: '#6F4E37',
+                overall: [
+                    '今天會是被溫柔對待的一天，周圍的人都會對你散發出滿滿的善意。',
+                    '適合去接觸大自然、曬曬太陽，或聽聽輕柔的音樂，心情會像喝了蜂蜜一樣甜。',
+                    '直覺非常準確，今天只要保持真誠的笑容，好運就會自然靠近你！',
+                    '今天適合來一場小小的散步，吹吹風就能帶走所有的小煩惱。'
+                ],
+                wealth: [
+                    '穩健的小確幸財運，今天適合買一樣「能讓自己開心很久」的實用品。',
+                    '可能會意外發現外套口袋裡的零錢，或是抽獎運氣特別不錯喔。',
+                    '把時間花在自己喜歡的事物上，就是今天最棒的投資。',
+                    '今天適合分享小點心給別人，施比受更有福，好運會加倍回到你身邊！'
+                ],
+                quotes: [
+                    '「希望你今天遇到的每一件事，都能像蜂蜜一樣甜甜的！」',
+                    '「就算今天有一點點小烏雲，我也會在森林裡陪著你一起等放晴。」',
+                    '「你值得擁有這世界上所有溫柔的對待，記得要好好愛自己喔。」',
+                    '「謝謝你今天也這麼溫柔地對待世界，換我來溫柔地抱抱你吧。」',
+                    '「累了的時候就深呼吸一口氣，森林裡微風的聲音會陪著你。」'
+                ],
+                items: ['一小罐蜂蜜', '木質調香氛', '花草茶包', '溫暖的圍巾', '木製餐具'],
+                colors: ['蜂蜜琥珀', '可可棕', '森林綠']
+            },
+            sleepy: {
+                name: '睡覺熊',
+                badgeColor: '#60A5FA',
+                overall: [
+                    '今天的最佳策略就是「早點睡」！只要睡飽了，明天起來所有難題都會變簡單。',
+                    '大腦正在提醒你需要休息囉，今天減少滑手機的時間，多閉眼養神吧。',
+                    '適合安排一個完全不需要動腦的夜晚，泡個熱水澡或聽著輕音樂放空。'
+                ],
+                wealth: [
+                    '睡著的時候就不會亂花錢！今天早早休息就是最省錢的理財術。',
+                    '夢境可能會帶給你意想不到的靈感，說不定會想到增加收入的好點子。',
+                    '避免在深夜精神不好時逛網拍，購物車先留到明天早上再看吧！'
+                ],
+                quotes: [
+                    '「沒有什麼是一覺睡到自然醒解決不了的，如果有，就再睡個午覺吧。」',
+                    '「辛苦了，把今天的煩惱都留在門外，鑽進被窩裡安心做個美夢吧。」',
+                    '「明天太陽還是會升起，今晚先好好愛自己、睡個好覺最重要。」',
+                    '「閉上眼睛數一隻熊、兩隻熊...很快就能進入甜甜的夢鄉囉。」'
+                ],
+                items: ['冰涼眼罩', '薰衣草精油', '柔軟的枕頭', '星星夜燈'],
+                colors: ['天空藍', '薰衣草紫', '月光白']
+            },
+            strawberry: {
+                name: '草莓熊',
+                badgeColor: '#EC4899',
+                overall: [
+                    '粉紅泡泡滿滿的一天！人際關係與戀愛運都超級好，適合主動發出善意的微笑。',
+                    '今天你的幸運能量像成熟的草莓一樣甜美，做什麼事都容易遇到貴人相助。',
+                    '適合拍一張好看的照片、換個可愛的手機桌布，把好心情記錄下來！'
+                ],
+                wealth: [
+                    '容易出現「人氣財」，跟朋友或同事保持良好的互動，會帶來意想不到的好康。',
+                    '今天適合投資一點小錢在保養或穿搭上，讓自己看起來閃閃發光！',
+                    '偶爾買一杯草莓歐蕾或喜歡的手搖飲，提升幸福感也是很棒的花費。'
+                ],
+                quotes: [
+                    '「願你的每一天，都像草莓奶油蛋糕一樣香甜又鬆軟！」',
+                    '「你本身就自帶光芒，今天只要開心地做自己就已經超級迷人了。」',
+                    '「把不開心的事情吐出來，把甜甜的快樂全部吃進肚子裡吧！」',
+                    '「今天的你非常幸運，好事正在路上飛奔來找你囉～」'
+                ],
+                items: ['草莓大福', '護唇膏', '粉紅色手機殼', '蝴蝶結髮夾'],
+                colors: ['櫻花粉', '莓果紅', '蜜桃橘']
+            },
+            bee: {
+                name: '蜜蜂熊',
+                badgeColor: '#EAB308',
+                overall: [
+                    '嗡嗡嗡！今天活力滿滿，把平常覺得麻煩的小事一口氣解決掉吧！',
+                    '你的熱情會感染身邊的人，今天非常適合團隊合作或跟朋友相聚。',
+                    '像小蜜蜂一樣忙碌而快樂，今天的付出都會化作甜美的蜂蜜喔！'
+                ],
+                wealth: [
+                    '勤勞生財的日子！努力工作或學習會有非常棒的回報與讚美。',
+                    '適合整理自己的技能或筆記，未來的加薪機會就藏在這裡面。',
+                    '今天喝一杯蜂蜜檸檬水，說不定能為你招來甜甜的小財運喔！'
+                ],
+                quotes: [
+                    '「嗡嗡嗡～今天的你超級有朝氣，做什麼事情都會順順利利！」',
+                    '「每一點小努力都在幫你釀造屬於自己的蜂蜜，繼續加油喔。」',
+                    '「累了就停在花朵上休息一下，吸口花蜜再繼續飛翔吧！」'
+                ],
+                items: ['蜂蜜檸檬飲', '黃色便利貼', '隨身小風扇', '可愛零錢包'],
+                colors: ['蜜蜂黃', '向日葵橘', '琥珀金']
+            },
+            lemon: {
+                name: '檸檬熊',
+                badgeColor: '#CA8A04',
+                overall: [
+                    '清爽又透亮的一天！把腦袋裡的小煩惱都倒空，今天重新出發吧。',
+                    '很適合換個環境工作或讀書，窗邊的位置會為你帶來好靈感！',
+                    '遇到小卡關別擔心，深呼吸一下，你很快就能找到最聰明的解法。'
+                ],
+                wealth: [
+                    '保持清醒的頭腦，今天非常適合比價、找優惠，能省下一筆小錢喔！',
+                    '理智消費指數 100%，不被廣告話術誘惑就是今天最大的勝利。',
+                    '適合花點小錢買清爽的飲料或水果，照顧好健康就是最棒的投資。'
+                ],
+                quotes: [
+                    '「就算生活給你一點酸，我們也可以把它做成清爽好喝的檸檬水呀！」',
+                    '「今天也要像剛切開的檸檬一樣，散發清新又迷人的好能量。」',
+                    '「深呼吸，把悶悶的心情通通吹走，現在的你超級棒！」'
+                ],
+                items: ['檸檬氣泡水', '清爽護手霜', '白色帆布袋', '薄荷口香糖'],
+                colors: ['檸檬黃', '薄荷綠', '象牙白']
+            },
+            dino: {
+                name: '恐龍熊',
+                badgeColor: '#22C55E',
+                overall: [
+                    '小小冒險家的日子！今天適合去一條沒走過的路，或吃沒試過的餐廳。',
+                    '雖然外表呆萌，但你心裡其實很有勇氣，相信自己的決定吧！',
+                    '今天會遇到意想不到的小樂趣，保持好奇心就對了。'
+                ],
+                wealth: [
+                    '適合規劃未來的長遠目標，一步一腳印慢慢存下你的小寶藏。',
+                    '今天可能會收到有趣的合作邀約，或發現一個很實用的省錢小撇步。',
+                    '守住你的恐龍蛋（荷包），非必要的支出先暫緩一天吧！'
+                ],
+                quotes: [
+                    '「吼～我是一隻溫柔的小恐龍，今天會幫你把所有怪獸都趕跑喔！」',
+                    '「不用怕犯錯，每一次小小的冒險都會讓你變得更強大。」',
+                    '「今天也要挺起胸膛，自信滿滿地踏出可愛的每一步！」'
+                ],
+                items: ['綠色小盆栽', '運動鞋', '隨身水壺', '可愛鑰匙圈'],
+                colors: ['恐龍綠', '抹茶綠', '大地棕']
+            },
+            bunny: {
+                name: '兔子熊',
+                badgeColor: '#F472B6',
+                overall: [
+                    '幸運跳跳跳！今天有很大的機會遇到貴人，或是事情比想像中順利很多。',
+                    '你的直覺特別敏銳，感覺「好像不錯」的事情就去試試看吧！',
+                    '溫柔的氣場會吸引同樣溫暖的人來到你身邊，今天適合多說好話。'
+                ],
+                wealth: [
+                    '小確幸財運報到！今天適合買張小刮刮樂或參加抽獎，手氣不錯喔。',
+                    '可能會拿到小折扣、滿額贈品，或是被請喝一杯好喝的飲料。',
+                    '記得對金錢保持感謝的心情，好運才會像小兔子一樣蹦蹦跳跳找你！'
+                ],
+                quotes: [
+                    '「豎起長耳朵聽一聽，好消息正在蹦蹦跳跳地朝你跑過來囉！」',
+                    '「你的溫柔是非常珍貴的力量，記得也要分一點溫柔給自己喔。」',
+                    '「跳過今天的小石頭，前面就是一整片開滿小花的草原啦！」'
+                ],
+                items: ['毛絨髮圈', '玫瑰護唇膏', '粉紅筆記本', '小餅乾'],
+                colors: ['兔耳粉', '珍珠白', '淡紫羅蘭']
+            },
+            cowboy: {
+                name: '牛仔熊',
+                badgeColor: '#B45309',
+                overall: [
+                    '帥氣又可靠的一天！今天你非常有行動力，想到什麼就去做，效率超高。',
+                    '適合當那個帶頭的小隊長，你的穩重會讓身邊的人覺得很安心。',
+                    '就算前面有點風沙，戴好帽子繼續往前走，風景一定很美！'
+                ],
+                wealth: [
+                    '財運穩健向上！今天適合做重要的財務決定或整理投資組合。',
+                    '一分耕耘一分收穫，今天的努力很快就會看到實質的數字回報。',
+                    '花錢在提升自我或工作工具上，會為你帶來很棒的長期效益喔。'
+                ],
+                quotes: [
+                    '「嗨～夥伴！今天的你也帥氣滿分，沒有什麼難關能難倒你。」',
+                    '「勇敢朝著想去的方向前進吧，風雨過後就是最美的夕陽。」',
+                    '「累了就在營火旁休息一下，明天我們再繼續快樂出發！」'
+                ],
+                items: ['皮革錢包', '黑咖啡', '遮陽帽', '金屬鋼筆'],
+                colors: ['牛仔丹寧', '焦糖棕', '沙漠金']
+            },
+            ribbon: {
+                name: '蝴蝶結熊',
+                badgeColor: '#FB7185',
+                overall: [
+                    '閃閃發光的主角日！今天非常適合打扮得漂漂亮亮出門，心情會超好。',
+                    '你的一舉一動都散發著優雅的魅力，今天容易收到別人的讚美喔！',
+                    '把生活當成一場小派對，給自己一點儀式感，平凡的日子也會發光。'
+                ],
+                wealth: [
+                    '人緣帶來好財運！今天適合去拜訪客戶、朋友聚會，會有好機會上門。',
+                    '對自己好一點是應該的，買一樣精緻的小飾品或甜點犒賞自己吧！',
+                    '整理好自己的儀容與桌面，能讓你的正能量與財運一起UP UP！'
+                ],
+                quotes: [
+                    '「你本身就是最棒的禮物，記得每天都要為自己綁上快樂的蝴蝶結喔！」',
+                    '「今天不用低調，請盡情享受屬於你的閃閃發光時刻吧。」',
+                    '「願你被這個世界溫柔相待，眼裡有光、心裡有愛。」'
+                ],
+                items: ['精緻髮飾', '香氛噴霧', '小鏡子', '馬卡龍'],
+                colors: ['玫瑰紅', '香檳金', '絲緞粉']
+            }
+        };
+
+        let currentChar = null;
+        let currentFortuneText = '';
+
+        // 台中美食中餐推薦清單
+        const taichungLunches = [
+            '春水堂（珍奶配功夫麵）',
+            '輕井澤鍋物（溫暖小火鍋）',
+            '第二市場（山河魯肉飯 / 肉包）',
+            '台中肉圓（經典在地美味）',
+            '屋馬燒肉（犒賞自己的大餐）',
+            '茶六燒肉堂（美味燒肉）',
+            '一中街小吃（胖子雞丁 / 豐仁冰）',
+            '勤美綠園道早午餐',
+            '萬客什鍋（石頭火鍋）',
+            '富狀元豬腳（滿滿膠原蛋白）',
+            '刁民酸菜魚（酸爽開胃）',
+            '老王咖哩（香濃日式咖哩）',
+            '盛橋刈包（創意好吃）',
+            '阿斗伯冷凍芋（飯後甜點也安排上）',
+            '太陽餅配熱茶（悠閒輕食）'
+        ];
+
+        // 音樂盒背景音樂狀態與 Tone.js 變數
+        let isMusicPlaying = false;
+        let synth = null;
+        let melodyLoop = null;
+
+        // 切換療癒背景音樂
+        async function toggleMusic() {
+            const btnText = document.getElementById('music-text');
+            const btnIcon = document.getElementById('music-icon');
+
+            if (!isMusicPlaying) {
+                try {
+                    await Tone.start(); // 啟動瀏覽器音訊上下文
+                    
+                    if (!synth) {
+                        // 建立溫柔的音樂盒音色
+                        synth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'sine' },
+                            envelope: {
+                                attack: 0.02,
+                                decay: 0.4,
+                                sustain: 0.1,
+                                release: 1.5
+                            }
+                        }).toDestination();
+                        synth.volume.value = -12; // 設定柔和音量
+
+                        // 加上一點點夢幻回音 (Reverb)
+                        const reverb = new Tone.Reverb(2.5).toDestination();
+                        synth.connect(reverb);
+
+                        // 可愛又療癒的 C 大調五聲音階循環旋律 (像拉拉熊在森林散步)
+                        const notes = [
+                            { time: '0:0:0', note: 'C5', dur: '8n' },
+                            { time: '0:1:0', note: 'E5', dur: '8n' },
+                            { time: '0:2:0', note: 'G5', dur: '4n' },
+                            { time: '0:3:0', note: 'A5', dur: '8n' },
+                            { time: '1:0:0', note: 'G5', dur: '4n' },
+                            { time: '1:2:0', note: 'E5', dur: '8n' },
+                            { time: '1:3:0', note: 'D5', dur: '8n' },
+                            { time: '2:0:0', note: 'C5', dur: '4n' },
+                            { time: '2:2:0', note: 'E5', dur: '8n' },
+                            { time: '2:3:0', note: 'D5', dur: '8n' },
+                            { time: '3:0:0', note: 'C5', dur: '2n' },
+                            // 低音伴奏
+                            { time: '0:0:0', note: 'C4', dur: '2n' },
+                            { time: '1:0:0', note: 'G3', dur: '2n' },
+                            { time: '2:0:0', note: 'A3', dur: '2n' },
+                            { time: '3:0:0', note: 'C4', dur: '2n' }
+                        ];
+
+                        melodyLoop = new Tone.Part((time, value) => {
+                            synth.triggerAttackRelease(value.note, value.dur, time);
+                        }, notes);
+
+                        melodyLoop.loop = true;
+                        melodyLoop.loopEnd = '4m';
+                        Tone.Transport.bpm.value = 92; // 放鬆的步調
+                    }
+
+                    melodyLoop.start(0);
+                    Tone.Transport.start();
+                    isMusicPlaying = true;
+                    btnIcon.textContent = '🔊';
+                    btnText.textContent = '關閉音樂';
+                    showToast('已開啟拉拉熊療癒音樂盒 🎶');
+                } catch (e) {
+                    showToast('音樂載入中，請再點一次試試看喔！');
+                }
+            } else {
+                Tone.Transport.pause();
+                isMusicPlaying = false;
+                btnIcon.textContent = '🎵';
+                btnText.textContent = '開啟療癒音樂';
+            }
+        }
+
+        // 初始化日期顯示
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const dateStr = `${today.getFullYear()} / ${today.getMonth() + 1} / ${today.getDate()}`;
+            document.getElementById('current-date').textContent = dateStr;
+        });
+
+        // 選擇角色
+        function selectCharacter(charKey) {
+            currentChar = charKey;
+
+            // 更新卡片選取狀態樣式
+            document.querySelectorAll('.kawaii-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.getElementById(`card-${charKey}`).classList.add('selected');
+
+            // 抽出運勢
+            drawFortune();
+
+            // 顯示結果區塊並平滑捲動過去
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            
+            // 重新觸發彈跳動畫
+            const innerCard = resultSection.querySelector('div');
+            innerCard.classList.remove('animate-pop-in');
+            void innerCard.offsetWidth; // 強制 reflow
+            innerCard.classList.add('animate-pop-in');
+
+            // 手機版自動稍微捲動至結果處
+            if (window.innerWidth < 640) {
+                setTimeout(() => {
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // 隨機抽取元素輔助函式
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // 產生運勢與鼓勵內容
+        function drawFortune() {
+            if (!currentChar) return;
+            const data = characterData[currentChar];
+
+            // 隨機生成 3~5 顆星
+            const starCount = Math.floor(Math.random() * 3) + 3;
+            const stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+
+            const overall = getRandom(data.overall);
+            const wealth = getRandom(data.wealth);
+            const quote = getRandom(data.quotes);
+            const item = getRandom(data.items);
+            const color = getRandom(data.colors);
+            const lunch = getRandom(taichungLunches);
+
+            // 更新 DOM
+            const badge = document.getElementById('result-badge');
+            badge.textContent = `今日化身：${data.name}`;
+            badge.style.backgroundColor = data.badgeColor;
+
+            document.getElementById('result-stars').textContent = stars;
+            document.getElementById('result-overall').textContent = overall;
+            document.getElementById('result-wealth').textContent = wealth;
+            document.getElementById('result-char-name').textContent = data.name;
+            document.getElementById('result-quote').textContent = quote;
+            document.getElementById('result-item').textContent = item;
+            document.getElementById('result-color').textContent = color;
+            document.getElementById('result-lunch').textContent = lunch;
+
+            // 準備要複製分享的文字
+            currentFortuneText = `🐻 我今天化身成【${data.name}】啦！\n` +
+                `✨ 今日幸運度：${stars}\n` +
+                `🍀 綜合運勢：${overall}\n` +
+                `💰 財運小語：${wealth}\n` +
+                `💌 來自${data.name}的鼓勵：${quote}\n` +
+                `🎁 幸運小物：${item}｜🎨 幸運色：${color}\n` +
+                `🍜 今日台中午餐推薦：${lunch}`;
+        }
+
+        // 複製文字到剪貼簿 (相容 iframe 環境)
+        function copyResult() {
+            if (!currentFortuneText) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = currentFortuneText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製今天的拉拉熊運勢，快去傳給朋友吧！💌');
+            } catch (err) {
+                showToast('複製失敗，請手動截圖分享喔！');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // 顯示 Toast 提示訊息
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
